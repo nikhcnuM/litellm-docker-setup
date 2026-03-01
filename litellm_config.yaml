@@ -1,0 +1,95 @@
+# LiteLLM Configuration
+# Documentación: https://docs.litellm.ai/docs/proxy/configs
+
+model_list:
+  # OpenAI Models
+  - model_name: gpt-4
+    litellm_params:
+      model: openai/gpt-4
+      api_key: ${OPENAI_API_KEY}
+
+  - model_name: gpt-4-turbo
+    litellm_params:
+      model: openai/gpt-4-turbo
+      api_key: ${OPENAI_API_KEY}
+
+  - model_name: gpt-3.5-turbo
+    litellm_params:
+      model: openai/gpt-3.5-turbo
+      api_key: ${OPENAI_API_KEY}
+
+  # Anthropic Claude
+  - model_name: claude-3-opus
+    litellm_params:
+      model: claude-3-opus-20240229
+      api_key: ${ANTHROPIC_API_KEY}
+
+  - model_name: claude-3-sonnet
+    litellm_params:
+      model: claude-3-sonnet-20240229
+      api_key: ${ANTHROPIC_API_KEY}
+
+  - model_name: claude-3-haiku
+    litellm_params:
+      model: claude-3-haiku-20240307
+      api_key: ${ANTHROPIC_API_KEY}
+
+  # Ollama Local Models (Uncomment if you're running Ollama)
+  # - model_name: ollama-llama2
+  #   litellm_params:
+  #     model: ollama/llama2
+  #     api_base: http://ollama:11434
+
+  # Google Gemini (Optional)
+  # - model_name: gemini-pro
+  #   litellm_params:
+  #     model: gemini-pro
+  #     api_key: ${GOOGLE_API_KEY}
+
+# Router settings
+router_settings:
+  # Enable caching
+  enable_cache: true
+  cache_type: redis
+  redis_host: ${REDIS_HOST}
+  redis_port: ${REDIS_PORT}
+
+  # Fallback behavior
+  fallback_behavior: "exponential_backoff_retries"
+
+  # Request timeout (seconds)
+  timeout: 300
+
+# Database settings (for logging and cache)
+database_type: postgres
+database_url: ${DATABASE_URL}
+
+# Logging
+litellm_settings:
+  # Log all API calls
+  log_model_api_calls: true
+
+  # Save to files
+  use_structured_logging: true
+
+  # Verbosity
+  verbose: true
+
+# API Settings
+proxy_settings:
+  # Skip auth for local testing (change in production!)
+  skip_auth: false
+
+  # Custom auth key
+  master_key: ${LITELLM_MASTER_KEY}
+
+  # Enable admin routes
+  enable_admin_routes: true
+
+# Optional: Cost tracking
+general_settings:
+  # Log token usage
+  log_token_usage: true
+
+  # Custom deployments
+  default_fallback_keys: ["gpt-3.5-turbo", "claude-3-haiku"]

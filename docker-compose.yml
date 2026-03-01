@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  litellm:
+    build: .
+    container_name: litellm-proxy
+    ports:
+      - "8000:8000"
+      - "4000:4000"  # Admin UI
+    environment:
+      - LITELLM_LOG=DEBUG
+      - PORT=8000
+      - FLASK_ENV=production
+      - DATABASE_URL=postgresql://litellm_user:litellm_password@postgres:5432/litellm_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml
+      - litellm_cache:/app/cache
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - litellm_network
+    depends_on:
+      - postgres
+      - redis
+
+  # Redis para cache
+  redis:
+    image: redis:alpine
+    container_name: litellm-redis
+    networks:
+      - litellm_network
+    restart: unless-stopped
+
+  # Opcional: PostgreSQL para cache persistente y logging
+  postgres:
+    image: postgres:15-alpine
+    container_name: litellm-db
+    environment:
+      POSTGRES_USER: litellm_user
+      POSTGRES_PASSWORD: litellm_password
+      POSTGRES_DB: litellm_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - litellm_network
+    restart: unless-stopped
+
+volumes:
+  litellm_cache:
+  postgres_data:
+
+networks:
+  litellm_network:
+    driver: bridge
